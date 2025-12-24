@@ -1,0 +1,13 @@
+# compile verilog/system verilog design source files
+verilog xil_defaultlib  --include "../../../../../../../../../../../AMDDesignTools/2025.2/Vivado/data/rsb/busdef" \
+"../../../../../rtl/itch_parser.v" \
+"../../../../../rtl/message_replay.v" \
+"../../../../../rtl/order_book_l10.v" \
+"../../../../../rtl/timestamp_counter.v" \
+"../../../../../sim/tb_full_pipeline.v" \
+
+# compile glbl module
+verilog xil_defaultlib "glbl.v"
+
+# Do not sort compile order
+nosort

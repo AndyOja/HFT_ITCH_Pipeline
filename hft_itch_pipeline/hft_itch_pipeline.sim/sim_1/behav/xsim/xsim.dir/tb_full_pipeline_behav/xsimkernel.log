@@ -1,0 +1,7 @@
+Running: xsim.dir/tb_full_pipeline_behav/xsimk.exe -simmode gui -wdb tb_full_pipeline_behav.wdb -simrunnum 0 -socket 52470
+Design successfully loaded
+Design Loading Memory Usage: 10908 KB (Peak: 10908 KB)
+Design Loading CPU Usage: 77 ms
+Simulation completed
+Simulation Memory Usage: 12144 KB (Peak: 12144 KB)
+Simulation CPU Usage: 374 ms

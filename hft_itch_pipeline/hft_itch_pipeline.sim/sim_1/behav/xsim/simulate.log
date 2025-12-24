@@ -1,0 +1,135 @@
+Time resolution is 1 ps
+
+========================================
+Full Pipeline Testbench
+========================================
+
+Starting full pipeline test...
+
+Messages:
+  1. Add BUY  1000 AAPL @ $100.00
+  2. Add SELL  500 AAPL @ $100.05
+  3. Add BUY  2000 AAPL @ $ 99.98
+  4. Execute 300 shares (Order 1)
+  5. Cancel 200 shares (Order 2)
+  6. Delete Order 3
+
+
+========================================
+Order Book Updated (Message #1)
+========================================
+Book Depth: 1 bid levels, 0 ask levels
+
+BID SIDE:
+  L1: $100.0000 (1000)
+
+ASK SIDE:
+
+Spread:   $429396.7295
+Latency:  18446744073709551576 ns
+========================================
+✓ Msg 1: Best bid = $100.00 (1000)
+
+========================================
+Order Book Updated (Message #2)
+========================================
+Book Depth: 1 bid levels, 1 ask levels
+
+BID SIDE:
+  L1: $100.0000 (1000)
+
+ASK SIDE:
+  L1: $100.0500 (500)
+
+Spread:   $0.0500
+Latency:  18446744073709551576 ns
+========================================
+✓  Msg 2: Best ask = $100.05 (500)
+
+========================================
+Order Book Updated (Message #3)
+========================================
+Book Depth: 2 bid levels, 1 ask levels
+
+BID SIDE:
+  L1: $100.0000 (1000)
+  L2: $99.9800 (2000)
+
+ASK SIDE:
+  L1: $100.0500 (500)
+
+Spread:   $0.0500
+Latency:  18446744073709551576 ns
+========================================
+✓ After Msg 3: Level 2 bid = $99.98 (2000)
+
+========================================
+Order Book Updated (Message #4)
+========================================
+Book Depth: 2 bid levels, 1 ask levels
+
+BID SIDE:
+  L1: $100.0000 (700)
+  L2: $99.9800 (2000)
+
+ASK SIDE:
+  L1: $100.0500 (500)
+
+Spread:   $0.0500
+Latency:  18446744073709551566 ns
+========================================
+✓ r Msg 4: Best bid reduced to 700
+
+========================================
+Order Book Updated (Message #5)
+========================================
+Book Depth: 2 bid levels, 1 ask levels
+
+BID SIDE:
+  L1: $100.0000 (700)
+  L2: $99.9800 (2000)
+
+ASK SIDE:
+  L1: $100.0500 (300)
+
+Spread:   $0.0500
+Latency:  18446744073709551566 ns
+========================================
+✓ r Msg 5: Best ask reduced to 300
+
+========================================
+Order Book Updated (Message #6)
+========================================
+Book Depth: 1 bid levels, 1 ask levels
+
+BID SIDE:
+  L1: $100.0000 (700)
+
+ASK SIDE:
+  L1: $100.0500 (300)
+
+Spread:   $0.0500
+Latency:  18446744073709551566 ns
+========================================
+✓ After Msg 6: Order 3 deleted, depth = 1
+
+========================================
+Test Results
+========================================
+Messages replayed:    6
+Book updates:         6
+  Add orders:         3
+  Executions:         1
+  Cancels:            1
+  Deletes:            1
+
+Final Book State:
+  Best Bid: $100.0000 (700 shares)
+  Best Ask: $100.0500 (300 shares)
+  Spread:   $0.0500
+
+✓ ALL TESTS PASSED
+
+========================================
+
+$finish called at time : 3145 ns : File "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/sim/tb_full_pipeline.v" Line 327

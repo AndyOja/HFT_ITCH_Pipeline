@@ -1,0 +1,22 @@
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/AMDDesignTools/2025.2/Vivado/bin/unwrapped/win64.o/xelab.exe --incr --debug typical --relax --mt 2 -L xil_defaultlib -L unisims_ver -L unimacro_ver -L secureip --snapshot tb_full_pipeline_behav xil_defaultlib.tb_full_pipeline xil_defaultlib.glbl -log elaborate.log 
+Using 2 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+WARNING: [XSIM 43-4099] "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/timestamp_counter.v" Line 12. Module timestamp_counter_default doesn't have a timescale but at least one module in design has a timescale.
+WARNING: [XSIM 43-4099] "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/message_replay.v" Line 14. Module message_replay doesn't have a timescale but at least one module in design has a timescale.
+WARNING: [XSIM 43-4099] "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/itch_parser.v" Line 16. Module itch_parser doesn't have a timescale but at least one module in design has a timescale.
+WARNING: [XSIM 43-4099] "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/order_book_l10.v" Line 15. Module order_book_l10 doesn't have a timescale but at least one module in design has a timescale.
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module xil_defaultlib.timestamp_counter_default
+Compiling module xil_defaultlib.message_replay
+Compiling module xil_defaultlib.itch_parser
+Compiling module xil_defaultlib.order_book_l10
+Compiling module xil_defaultlib.tb_full_pipeline
+Compiling module xil_defaultlib.glbl
+Built simulation snapshot tb_full_pipeline_behav

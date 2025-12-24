@@ -1,0 +1,10 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/itch_parser.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module itch_parser
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/message_replay.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module message_replay
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/order_book_l10.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module order_book_l10
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/rtl/timestamp_counter.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module timestamp_counter
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/lucky/OneDrive/Documents/FPGA_Projects/hft_itch_orderbook/sim/tb_full_pipeline.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tb_full_pipeline
