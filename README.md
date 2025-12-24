@@ -47,63 +47,51 @@ This project implements a complete FPGA-based market data processing pipeline ca
 
 ## Module Descriptions
 
-### 1. Message Replay (`rtl/message_replay.v`)
-- **Purpose:** ROM-based ITCH message source for simulation and testing
-- **Features:**
-  - Stores pre-encoded ITCH messages in block RAM
-  - Streams messages at wire speed (1 byte/cycle)
-  - Configurable inter-message gap
-  - Automatic length field parsing
-- **Size:** 4KB ROM capacity (~100 messages)
+### Message Replay (`rtl/message_replay.v`)
+ROM-based ITCH message source for simulation. Stores pre-encoded ITCH messages in block RAM and streams at wire speed (1 byte/cycle) with configurable inter-message gap. Supports automatic length field parsing. 4KB ROM capacity (~100 messages).
 
-### 2. ITCH Parser (`rtl/itch_parser.v`)
-- **Purpose:** Decode binary ITCH 5.0 protocol messages
-- **Supported Message Types:**
-  - Type A: Add Order (no MPID) - 38 bytes
-  - Type E: Order Executed - 31 bytes
-  - Type X: Order Cancel - 25 bytes
-  - Type D: Order Delete - 21 bytes
-- **State Machine:** 5 states (IDLE → READ_LENGTH → READ_TYPE → READ_PAYLOAD → OUTPUT)
-- **Latency:** <200ns (worst case: 38 cycles for Type A)
+### ITCH Parser (`rtl/itch_parser.v`)
+Binary ITCH 5.0 protocol decoder supporting Type A (Add Order - 38 bytes), Type E (Order Executed - 31 bytes), Type X (Order Cancel - 25 bytes), and Type D (Order Delete - 21 bytes). Implements 5-state machine (IDLE → READ_LENGTH → READ_TYPE → READ_PAYLOAD → OUTPUT). Parse latency <200ns worst case.
 
-### 3. Order Book L10 (`rtl/order_book_l10.v`)
-- **Purpose:** Maintain sorted, multi-level order book
-- **Architecture:**
-  - 10 price levels per side (bid/ask)
-  - 64-entry order lookup table (CAM-style search)
-  - Insertion-sort algorithm for price levels
-  - Quantity aggregation at each price
-- **Operations:**
-  - Add: O(n) insertion sort, worst case 10 comparisons
-  - Execute: O(1) quantity reduction
-  - Cancel: O(1) partial cancel or O(n) level removal
-  - Delete: O(n) level removal and shifting
-- **Outputs:**
-  - Best bid/ask price & quantity
-  - Full 10-level depth on both sides
-  - Book validity flag
+### Order Book L10 (`rtl/order_book_l10.v`)
+Maintains sorted 10-level order book with 64-entry order lookup table. Uses insertion-sort for price levels and quantity aggregation at each price. Operations: Add (O(n) insertion), Execute (O(1) reduction), Cancel (O(1) partial or O(n) removal), Delete (O(n) removal). Outputs best bid/ask price & quantity plus full 10-level depth.
 
-### 4. Timestamp Counter (`rtl/timestamp_counter.v`)
-- **Purpose:** Cycle-accurate latency measurement
-- **Features:**
-  - 64-bit counter (584 years @ 100MHz)
-  - Wraps around on overflow
-  - Used for performance profiling
+### Timestamp Counter (`rtl/timestamp_counter.v`)
+64-bit cycle counter for latency measurement. Provides nanosecond-resolution performance profiling across the entire pipeline.
 
-### 5. Full Pipeline Testbench (`sim/tb_full_pipeline.v`)
-- **Purpose:** End-to-end validation
-- **Test Sequence:**
-  1. Add BUY 1000 @ $100.00 (Order 1)
-  2. Add SELL 500 @ $100.05 (Order 2)
-  3. Add BUY 2000 @ $99.98 (Order 3)
-  4. Execute 300 shares from Order 1
-  5. Cancel 200 shares from Order 2
-  6. Delete Order 3
-- **Validation:** Automatic pass/fail checks for all messages
+### Full Pipeline Testbench (`sim/tb_full_pipeline.v`)
+End-to-end validation with 6-message test sequence covering add, execute, cancel, and delete operations. Includes automatic pass/fail validation of order book state after each message.
 
-## ITCH 5.0 Protocol Details
+## Design Choices
 
-NASDAQ ITCH is a binary, big-endian protocol for real-time market data dissemination.
+### Order Lookup Strategy
+Linear search through 64-entry table. Simple implementation with small area footprint but O(n) lookup time (~640ns worst case). Future enhancement: CAM (Content-Addressable Memory) for O(1) lookup.
+
+### Price Level Storage
+Fixed arrays for 10 levels with insertion sort. Constant memory usage and always sorted but limited to 10 levels with O(n) insertion. Alternative: binary heap for O(log n) insertion.
+
+### Clock Frequency
+100 MHz chosen for reliable timing closure. Could achieve <250ns latency at 200MHz with clock domain crossing optimizations.
+
+## Performance Analysis
+
+**Latency Breakdown:**
+- Message Replay: 1 byte/cycle (streaming)
+- Parser: 38 cycles max (Type A message)
+- Order Book Update: 30 cycles max (sorted insertion)
+- **Total Pipeline: ~50 cycles = 500ns @ 100MHz**
+
+**Throughput:**
+- Theoretical: 100M messages/sec (1-byte messages)
+- Realistic: ~2.6M messages/sec (38-byte average)
+- NASDAQ peak: ~500K messages/sec (well within capacity)
+
+**Scalability:**
+Current design handles single symbol. Multi-symbol options: replicate books (10× area, same latency), time-division multiplex (same area, 10× latency), or hybrid approach.
+
+## ITCH 5.0 Protocol
+
+NASDAQ ITCH is a binary, big-endian protocol for real-time market data.
 
 **Message Structure:**
 ```
@@ -115,151 +103,10 @@ Bytes 7-12:  Timestamp (6 bytes, nanoseconds since midnight)
 Bytes 13+:   Message-specific payload
 ```
 
-**Price Encoding:** Prices are stored as 32-bit integers representing 1/10000 of a dollar.
-- Example: $100.05 = 1,000,500 (0x000F4434)
+**Price Encoding:** 32-bit integers representing 1/10000 of a dollar (e.g., $100.05 = 1,000,500 = 0x000F4434).
 
-## Getting Started
+## Skills Demonstrated
 
-### Prerequisites
-- Xilinx Vivado 2023.2 or later
-- Git (for version control)
-
-### Running Simulation
-
-**Option 1: TCL Script (Batch Mode)**
-```bash
-cd hft_itch_orderbook
-vivado -mode batch -source scripts/run_full_pipeline_sim.tcl
-```
-
-**Option 2: Vivado GUI**
-```bash
-vivado
-# In TCL console:
-source scripts/run_full_pipeline_sim.tcl
-# To extend simulation:
-run 20us
-```
-
-**Expected Output:**
-```
-========================================
-Order Book Updated (Message #6)
-========================================
-Book Depth: 1 bid levels, 0 ask levels
-BID SIDE:
-  L1: $100.0000 (700)
-
-✓ VALIDATION PASSED: Msg 6: Order 3 deleted
-
-========================================
-SIMULATION SUMMARY
-========================================
-✓ ALL TESTS PASSED (6/6)
-```
-
-### Viewing Waveforms
-After simulation, waveforms are saved to `sim/tb_full_pipeline.wdb`
-```bash
-vivado sim/tb_full_pipeline.wdb
-```
-
-## Design Choices & Trade-offs
-
-### Why FPGA?
-- **Determinism:** Fixed latency, no OS jitter or cache misses
-- **Parallelism:** All modules operate concurrently
-- **Latency:** 500ns vs 1-10μs for software implementations
-- **Throughput:** Process every byte every cycle (800 Mbps @ 100MHz)
-
-### Order Lookup Strategy
-Current implementation uses linear search through 64-entry table:
-- **Advantage:** Simple, small area footprint
-- **Disadvantage:** O(n) lookup time (~640ns worst case)
-- **Future:** Replace with CAM (Content-Addressable Memory) for O(1) lookup
-
-### Price Level Storage
-Uses fixed arrays for 10 levels with insertion sort:
-- **Advantage:** Constant memory usage, always sorted
-- **Disadvantage:** Limited to 10 levels, O(n) insertion
-- **Alternative:** Binary heap for faster insertion (O(log n))
-
-### 100 MHz Clock
-Conservative clock frequency chosen for first iteration:
-- **Advantage:** Meets timing easily, low power
-- **Disadvantage:** Could achieve <250ns latency @ 200MHz
-- **Future:** Clock domain crossing for multi-speed design
-
-## Resource Utilization
-
-*Note: Run synthesis to populate these numbers*
-
-Target Device: Xilinx Artix-7 (XC7A35T)
-
-| Resource | Used | Available | %    |
-|----------|------|-----------|------|
-| LUTs     | TBD  | 20,800    | TBD% |
-| FFs      | TBD  | 41,600    | TBD% |
-| BRAM     | TBD  | 50        | TBD% |
-| DSPs     | 0    | 90        | 0%   |
-
-## Performance Analysis
-
-### Latency Breakdown
-```
-Message Replay:     1 byte/cycle (streaming)
-Parser:             38 cycles max (Type A message)
-Order Book Update:  30 cycles max (sorted insertion)
-Total Pipeline:     ~50 cycles = 500ns @ 100MHz
-```
-
-### Throughput
-- **Message Rate:** 100M messages/sec (theoretical, assuming 1-byte messages)
-- **Realistic:** ~2.6M messages/sec (assuming 38-byte average)
-- **Market Data:** NASDAQ peak ~500K messages/sec (well within capacity)
-
-### Scalability
-Current design handles single symbol. For multi-symbol:
-- **Replicate book:** 10 symbols = 10× area, same latency
-- **Time-division multiplex:** 10 symbols = same area, 10× latency
-- **Hybrid:** Best of both (e.g., 4 books × 25 symbols each)
-
-## Future Enhancements
-
-### Phase 2 - Advanced Features
-- [ ] Add Type C (Order Executed with Price) messages
-- [ ] Add Type U (Replace Order) messages
-- [ ] Implement BRAM-based order table (scale to 4096 orders)
-- [ ] Add multi-symbol support (track 10+ symbols)
-- [ ] Price level aggregation visualization
-
-### Phase 3 - Hardware Integration
-- [ ] UDP/IP stack for real network data
-- [ ] SFP+ interface (10 Gbps market data feed)
-- [ ] PCIe interface for host communication
-- [ ] DMA engine for zero-copy book snapshots
-
-### Phase 4 - Trading Algorithms
-- [ ] VWAP calculator
-- [ ] Market making logic (quote both sides)
-- [ ] Cross-exchange arbitrage detection
-- [ ] Order execution engine
-
-## References
-
-- [NASDAQ ITCH 5.0 Specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHspecification.pdf)
-- Xilinx UG901: Vivado Design Suite User Guide - Synthesis
-- "Trading at the Speed of Light" - IEEE Spectrum Article on HFT FPGA
-
-## License
-
-This project is for educational and portfolio purposes.
-
-## Author
-
-Built as a demonstration of FPGA design skills for high-frequency trading applications.
-
-**Skills Demonstrated:**
 - Verilog RTL design
 - Financial protocol implementation (NASDAQ ITCH)
 - State machine design
